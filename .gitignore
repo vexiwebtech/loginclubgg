@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+.python311/
+.env
+.env.*
+!.env.example
+*.log
+*.jsonl
+*.etl
+*.pcapng
+*.bak*
+screenshots/
+debug_*
