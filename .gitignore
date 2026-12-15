@@ -10,5 +10,6 @@ __pycache__/
 *.etl
 *.pcapng
 *.bak*
-screenshots/
 debug_*
+screenshots/**/debug_*
+*_full_screen.png
