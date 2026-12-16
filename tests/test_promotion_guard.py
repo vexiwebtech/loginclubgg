@@ -155,18 +155,35 @@ class PromotionGuardTests(unittest.TestCase):
                  patch.object(bot, 'run_windows_ocr_on_pil_image', return_value=text):
                 self.assertIs(expected, bot.promo_popup_state())
 
+    def _no_real_screen(self):
+        """Keep the dismiss path off the real desktop: no image search, window
+        lookup/focus/resize or mouse input reaches the machine running the tests."""
+        return (patch.object(bot, 'locate_image', return_value=None),
+                patch.object(bot, 'get_clubgg_region', return_value=(0, 0, 418, 780)),
+                patch.object(bot, 'focus_clubgg_window'),
+                patch.object(bot, 'ensure_clubgg_window_size'),
+                patch.object(bot, 'pyautogui'))
+
     def test_visible_promo_ticks_dont_show_then_clicks_neutral_not_confirm(self):
+        no_locate, region, focus, size, gui = self._no_real_screen()
         with patch.object(bot, 'has_coordinates', return_value=True), \
              patch.object(bot, 'promo_popup_state', return_value=True), \
-             patch.object(bot, 'click_coord') as click, patch.object(bot.time, 'sleep'):
+             patch.object(bot, 'click_coord') as click, patch.object(bot.time, 'sleep'), \
+             no_locate, region, focus, size, gui as pyautogui:
             self.assertTrue(bot.dismiss_promo_popup())
-            self.assertEqual([('login', 'promo_dont_show_today'), ('login', 'promo_dismiss')],
+            # Ticks "Don't show today" from the recorded coordinate, then dismisses
+            # with a neutral click in the top-centre band (not the recorded
+            # promo_dismiss pixel, which can land on the lobby Search field).
+            self.assertEqual([('login', 'promo_dont_show_today')],
                              [call.args for call in click.call_args_list])
+            pyautogui.click.assert_called_once_with(209, 58)
 
     def test_dismiss_never_clicks_confirm_coordinate(self):
+        no_locate, region, focus, size, gui = self._no_real_screen()
         with patch.object(bot, 'has_coordinates', return_value=True), \
              patch.object(bot, 'promo_popup_state', return_value=True), \
-             patch.object(bot, 'click_coord') as click, patch.object(bot.time, 'sleep'):
+             patch.object(bot, 'click_coord') as click, patch.object(bot.time, 'sleep'), \
+             no_locate, region, focus, size, gui:
             bot.dismiss_promo_popup()
         self.assertNotIn(('login', 'promo_confirm'),
                          [call.args for call in click.call_args_list])
