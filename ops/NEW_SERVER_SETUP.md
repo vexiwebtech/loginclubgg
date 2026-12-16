@@ -65,8 +65,7 @@ overlay only paints when ClubGG is the SOLE actively-rendered foreground, do NOT
 run other interactive apps (VS Code, browsers, RDP desktops) on this console while
 the worker runs — they intermittently steal the foreground and the capture goes
 blank. A dedicated bot box with nothing else on its console is the whole point of
-this migration. (See memory: *ClubGG console session for unattended runs*,
-*ClubGG CEF GPU-overlay capture*, *ClubGG client-test phase*.)
+this migration.
 
 ## 5. Coordinates
 `coordinates.json` ships with the repo (login + club + promo points). They are
